@@ -3,411 +3,1051 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LuxLock M-308 — A.AOUANOUK</title>
+<title>LuxLock M-308 — Posemètre LCD Pro (REFL 40° / SPOT 5° / AVE)</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; user-select: none; }
+  :root {
+    --chassis-border: #3a3f45;
+    --lcd-bg: #9aa796;
+    --lcd-bg-glow: #a8b7a4;
+    --lcd-ink: #121712;
+    --lcd-dim: rgba(18, 23, 18, 0.16);
+    --amber-led: #f59e0b;
+  }
+
+  body.night-vision {
+    --lcd-bg: #7f1d1d;
+    --lcd-bg-glow: #991b1b;
+    --lcd-ink: #1a0303;
+    --lcd-dim: rgba(26, 3, 3, 0.22);
+    --amber-led: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    background: #090D16;
-    color: #F8FAFC;
+    background: #0d0e10;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 10px;
-    transition: background 0.2s;
+    padding: 8px;
+    color: #e5e7eb;
   }
-  body.cam-live {
-    background: rgba(9, 13, 22, 0.25);
+
+  .meter-body {
+    width: 100%;
+    max-width: 410px;
+    background: linear-gradient(145deg, #2a2e32, #1b1d20);
+    border: 2px solid var(--chassis-border);
+    border-radius: 26px;
+    padding: 12px 14px 13px 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.12);
   }
+
   .top-header {
-    background: rgba(15, 23, 42, 0.92);
-    border: 1.5px solid #F59E0B;
-    border-radius: 12px;
-    padding: 8px 12px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 4px;
   }
-  .brand-left { display: flex; align-items: center; gap: 8px; }
-  .meter-logo {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: #1E293B; border: 2px solid #F59E0B;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 13px; color: #22D3EE;
-  }
-  .brand-left h1 { font-size: 17px; font-weight: 800; color: #FFFFFF; }
-  .brand-left span { font-size: 11px; color: #F59E0B; font-weight: 700; display: block; }
-
-  .btn-cam {
-    background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
-    color: #090D16;
-    border: 2px solid #FEF3C7;
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 14px;
+  .brand-title {
     font-weight: 900;
-    cursor: pointer;
-    min-height: 42px;
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    color: #f3f4f6;
   }
-  .btn-cam.active {
-    background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
-    color: #FFFFFF;
-    border-color: #FFFFFF;
-    box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
-  }
-
-  /* Viewfinder Reticle when CAM is active */
-  .reticle-zone {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    min-height: 170px;
-  }
-  .reticle-ring {
-    width: 132px;
-    height: 132px;
-    border: 2px dashed rgba(34, 211, 238, 0.75);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-  }
-  .reticle-ring.spot-mode {
-    width: 58px;
-    height: 58px;
-    border: 2.5px solid #F59E0B;
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.6);
-  }
-  .reticle-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
-  }
-  .cam-hint {
-    margin-top: 8px;
-    background: rgba(9, 13, 22, 0.82);
-    border: 1px solid #334155;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    color: #22D3EE;
-    font-weight: 700;
-  }
-
-  /* Sekonic-style LCD Meter Panel */
-  .lcd-panel {
-    background: rgba(15, 23, 42, 0.94);
-    border: 2px solid #475569;
-    border-radius: 14px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.75);
-  }
-  .mode-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .mode-btn {
-    background: #1E293B;
-    color: #CBD5E1;
-    border: 1.5px solid #475569;
-    border-radius: 8px;
-    padding: 7px 4px;
-    font-size: 12px;
+  .brand-title span { color: var(--amber-led); }
+  .brand-sub { font-size: 8.5px; letter-spacing: 1px; color: #9ca3af; font-weight: 700; }
+  .top-pills { display: flex; gap: 5px; }
+  .pill-btn {
+    background: #141618;
+    border: 1px solid #4b5563;
+    color: #d1d5db;
+    font-size: 9.5px;
     font-weight: 800;
+    padding: 4px 7px;
+    border-radius: 5px;
     cursor: pointer;
-    min-height: 38px;
   }
-  .mode-btn.active {
-    background: #0C4A6E;
-    color: #FFFFFF;
-    border-color: #22D3EE;
-    box-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
+  .pill-btn.active { background: var(--amber-led); color: #111; border-color: var(--amber-led); }
+  .pill-btn.red-btn.active { background: #dc2626; color: #fff; border-color: #ef4444; }
+
+  .lcd-bezel {
+    background: #111315;
+    border-radius: 14px;
+    padding: 8px;
+    border: 2px solid #090a0b;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+    margin-bottom: 9px;
   }
 
   .lcd-screen {
-    background: #14261C;
-    border: 2px solid #334155;
-    border-radius: 10px;
-    padding: 10px;
-    color: #A7F3D0;
-    font-family: 'Courier New', monospace;
+    background: radial-gradient(circle at 50% 35%, var(--lcd-bg-glow), var(--lcd-bg));
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--lcd-ink);
+    font-family: 'Courier New', Courier, monospace;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+    border: 1.5px solid #5c6659;
   }
-  .lcd-top {
+
+  .lcd-status-row {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
-    font-weight: 800;
-    color: #34D399;
-    border-bottom: 1px solid rgba(52, 211, 153, 0.25);
+    align-items: center;
+    border-bottom: 1.5px solid var(--lcd-ink);
     padding-bottom: 4px;
     margin-bottom: 6px;
-  }
-  .lcd-main {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    text-align: center;
-  }
-  .lcd-box {
-    background: rgba(0,0,0,0.28);
-    border-radius: 8px;
-    padding: 6px;
-  }
-  .lcd-box small { display: block; font-size: 11px; color: #6EE7B7; }
-  .lcd-box strong { font-size: 24px; font-weight: 900; color: #ECFDF5; }
-
-  .controls-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .ctrl-card {
-    background: #1E293B;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 6px;
-    text-align: center;
-  }
-  .ctrl-card label { display: block; font-size: 11px; color: #94A3B8; font-weight: 700; margin-bottom: 4px; }
-  .step-row { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
-  .step-btn {
-    background: #0C4A6E; color: #22D3EE; border: 1px solid #38BDF8;
-    border-radius: 6px; width: 28px; height: 30px; font-weight: 900; cursor: pointer;
-  }
-  .step-val { font-size: 13px; font-weight: 800; color: #FFFFFF; }
-
-  .btn-measure {
-    background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
-    color: #FFFFFF;
-    border: 1.5px solid #22D3EE;
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 14px;
+    font-size: 10.5px;
     font-weight: 900;
+  }
+  .lcd-tag {
+    border: 1.5px solid var(--lcd-ink);
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 9.5px;
     cursor: pointer;
-    min-height: 44px;
   }
-  .footer-copy {
+  .lcd-tag.inverted { background: var(--lcd-ink); color: var(--lcd-bg); }
+
+  .lcd-mid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 5px;
+    border-bottom: 1.5px solid var(--lcd-ink);
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+  .lcd-mini-box {
+    border: 1px solid rgba(18,23,18,0.35);
+    border-radius: 4px;
+    padding: 3px 5px;
+    cursor: pointer;
+    touch-action: none;
+    transition: background 0.1s, color 0.1s;
+  }
+  .lcd-mini-box.selected {
+    background: var(--lcd-ink);
+    color: var(--lcd-bg);
+    border-color: var(--lcd-ink);
+  }
+  .lcd-mini-lbl {
+    font-size: 8.5px;
+    font-weight: 900;
+    display: flex;
+    justify-content: space-between;
+  }
+  .lcd-mini-val { font-size: 13.5px; font-weight: 900; letter-spacing: -0.5px; }
+
+  .lcd-main-readout {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 7px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .readout-block {
+    padding: 5px 6px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(18,23,18,0.28);
+    cursor: ns-resize;
+    touch-action: none;
+    transition: background 0.1s, color 0.1s;
+  }
+  .readout-block.selected-edit {
+    background: var(--lcd-ink);
+    color: var(--lcd-bg);
+    border-color: var(--lcd-ink);
+  }
+  .readout-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 900;
+    margin-bottom: 1px;
+  }
+  .readout-digits {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+  }
+  .readout-sub {
+    font-size: 9px;
+    font-weight: 900;
+    margin-top: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .lcd-scale-wrap {
+    margin-top: 6px;
+    border-top: 1.5px solid var(--lcd-ink);
+    padding-top: 4px;
+  }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+  .scale-ticks {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 13px;
+  }
+  .tick { width: 2.5px; height: 7px; background: var(--lcd-dim); position: relative; }
+  .tick.major { height: 12px; width: 3px; }
+  .tick.center-zero { height: 14px; width: 3.5px; border: 1px solid var(--lcd-ink); }
+  .tick.lit { background: var(--lcd-ink); }
+
+  .spot-cam-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #121417;
+    border: 1.5px solid #374151;
+    border-radius: 10px;
+    padding: 6px 8px;
+    margin-bottom: 9px;
+  }
+  .spot-preview {
+    width: 72px;
+    height: 50px;
+    background: #050607;
+    border-radius: 6px;
+    border: 1px solid #4b5563;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  video#camVideo, img#nativeCamImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .spot-reticle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--amber-led);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+    transition: all 0.15s;
+  }
+  .spot-reticle.wide-mode {
+    width: 60px;
+    height: 40px;
+    border-radius: 4px;
+    border-style: dashed;
+  }
+  .spot-info { flex: 1; font-size: 10.5px; }
+  .spot-info-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    color: var(--amber-led);
+    margin-bottom: 4px;
+  }
+  .spot-btn-row { display: flex; gap: 4px; }
+  .mini-hw-btn {
+    flex: 1;
+    background: #23272c;
+    border: 1px solid #4b5563;
+    color: #f3f4f6;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 5px 3px;
+    border-radius: 5px;
+    cursor: pointer;
     text-align: center;
-    font-size: 11px;
-    color: #94A3B8;
-    margin-top: 4px;
   }
+  .mini-hw-btn.active { background: var(--amber-led); color: #111; border-color: var(--amber-led); }
+  .mini-hw-btn.mem-btn { border-color: #f59e0b; color: #fbbf24; }
+  .mini-hw-btn.mem-btn.active { background: #f59e0b; color: #111; }
+
+  .keypad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .btn-col { display: flex; flex-direction: column; gap: 7px; }
+  .hw-btn {
+    background: linear-gradient(180deg, #2e3338, #1c1f22);
+    border: 1.5px solid #4b5563;
+    border-bottom: 3px solid #0f1113;
+    color: #f3f4f6;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+  }
+  .hw-btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .hw-btn span.sub-k { display: block; font-size: 8.5px; color: #f59e0b; font-weight: 700; margin-top: 1px; }
+
+  .measure-btn {
+    background: radial-gradient(circle at 35% 30%, #fbbf24, #d97706);
+    border: 2px solid #fef3c7;
+    border-bottom: 4px solid #92400e;
+    color: #111315;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+    padding: 8px 4px;
+  }
+  .measure-btn:active { transform: translateY(2px); }
+  .measure-btn.locked {
+    background: radial-gradient(circle at 35% 30%, #f87171, #dc2626);
+    border-color: #fee2e2;
+    border-bottom-color: #7f1d1d;
+    color: #fff;
+  }
+
+  .cal-drawer {
+    margin-top: 8px;
+    background: #141618;
+    border: 1px dashed #4b5563;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 10.5px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 3px;
+  }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--amber-led); }
+
+  .footer-copy { text-align: center; font-size: 9px; color: #6b7280; margin-top: 7px; font-weight: 700; }
+  canvas#sampleCanvas { display: none; }
 </style>
 </head>
 <body>
 
+<div class="meter-body">
   <div class="top-header">
-    <div class="brand-left">
-      <div class="meter-logo">M308</div>
-      <div>
-        <h1>LuxLock M-308</h1>
-        <span id="sensorBadge">Capteur : Incident / Caméra</span>
-      </div>
+    <div>
+      <div class="brand-title">LUXLOCK <span>M-308</span></div>
+      <div class="brand-sub">A. AOUANOUK • DIGITAL EXPOSURE METER</div>
     </div>
-    <button type="button" class="btn-cam" id="btnCam">📷 CAM</button>
+    <div class="top-pills">
+      <button type="button" class="pill-btn red-btn" id="btnRed">👁 RED</button>
+      <button type="button" class="pill-btn active" id="btnFr">FR</button>
+      <button type="button" class="pill-btn" id="btnEn">EN</button>
+    </div>
   </div>
 
-  <div class="reticle-zone">
-    <div class="reticle-ring spot-mode" id="reticleRing">
-      <div class="reticle-dot"></div>
-    </div>
-    <div class="cam-hint" id="camHint">Appuyez sur 📷 CAM pour activer le viseur SPOT 5° / REFL 40°</div>
-  </div>
-
-  <div class="lcd-panel">
-    <div class="mode-row">
-      <button type="button" class="mode-btn active" data-mode="SPOT">🎯 SPOT 5°</button>
-      <button type="button" class="mode-btn" data-mode="REFL">📐 REFL 40°</button>
-      <button type="button" class="mode-btn" data-mode="INCIDENT">半球 INCIDENT</button>
-    </div>
-
+  <div class="lcd-bezel">
     <div class="lcd-screen">
-      <div class="lcd-top">
-        <span id="lcdModeText">MODE : SPOT 5°</span>
-        <span id="lcdEvText">EV100 : 8.5</span>
-        <span id="lcdLuxText">905 LUX</span>
+      <div class="lcd-status-row">
+        <div>
+          <span class="lcd-tag inverted" id="btnAngleBadge" title="Cliquer pour basculer REFL 40° / SPOT 5°">SPOT 5°</span>
+          <span class="lcd-tag" id="lblModeBadge">T-PRIOR</span>
+        </div>
+        <div id="lcdLux">20480 LUX</div>
+        <div id="lcdLockBadge" class="lcd-tag">LIVE</div>
       </div>
-      <div class="lcd-main">
-        <div class="lcd-box">
-          <small>VITESSE (Tv)</small>
-          <strong id="lcdShutter">1/125</strong>
+
+      <div class="lcd-mid-grid">
+        <div class="lcd-mini-box" id="boxIso">
+          <div class="lcd-mini-lbl"><span>ISO</span><span>▲▼</span></div>
+          <div class="lcd-mini-val" id="valIso">100</div>
         </div>
-        <div class="lcd-box">
-          <small>DIAPH (Av)</small>
-          <strong id="lcdAperture">f/4.0</strong>
+        <div class="lcd-mini-box" id="boxEv">
+          <div class="lcd-mini-lbl"><span id="lblEvTitle">EV / COMP</span><span>▲▼</span></div>
+          <div class="lcd-mini-val" id="valEv">13.0 <span style="font-size:10px;">+0.0</span></div>
         </div>
+        <div class="lcd-mini-box" id="boxNd">
+          <div class="lcd-mini-lbl"><span id="lblNdTitle">FILTRE ND</span><span>▲▼</span></div>
+          <div class="lcd-mini-val" id="valNd">OFF</div>
+        </div>
+      </div>
+
+      <div class="lcd-main-readout">
+        <div class="readout-block selected-edit" id="blockShutter">
+          <div class="readout-header">
+            <span id="lblShutterTitle">VITESSE (T)</span>
+            <span id="tagTv">▼ FIXE</span>
+          </div>
+          <div class="readout-digits" id="valShutter">1/125</div>
+          <div class="readout-sub">
+            <span id="subShutter">VITESSE FIXÉE</span>
+            <span>⇅</span>
+          </div>
+        </div>
+
+        <div class="readout-block" id="blockAperture">
+          <div class="readout-header">
+            <span id="lblApertureTitle">DIAPH (F)</span>
+            <span id="tagAv">AUTO</span>
+          </div>
+          <div class="readout-digits" id="valAperture">F 8.0</div>
+          <div class="readout-sub">
+            <span id="subAperture">F/NO • +0.0</span>
+            <span>⇅</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lcd-scale-wrap">
+        <div class="scale-labels" id="scaleLabels">
+          <span>F 1.4</span><span>2.0</span><span>2.8</span><span>4.0</span><span>5.6</span><span>8.0</span><span>11</span><span>16</span><span>22</span><span>32</span>
+        </div>
+        <div class="scale-ticks" id="lcdTicks"></div>
       </div>
     </div>
-
-    <div class="controls-grid">
-      <div class="ctrl-card">
-        <label>ISO</label>
-        <div class="step-row">
-          <button type="button" class="step-btn" id="isoDown">-</button>
-          <span class="step-val" id="isoVal">100</span>
-          <button type="button" class="step-btn" id="isoUp">+</button>
-        </div>
-      </div>
-      <div class="ctrl-card">
-        <label>Priorité Tv</label>
-        <div class="step-row">
-          <button type="button" class="step-btn" id="tvDown">-</button>
-          <span class="step-val" id="tvVal">1/125</span>
-          <button type="button" class="step-btn" id="tvUp">+</button>
-        </div>
-      </div>
-      <div class="ctrl-card">
-        <label>Comp. EV</label>
-        <div class="step-row">
-          <button type="button" class="step-btn" id="evDown">-</button>
-          <span class="step-val" id="evCompVal">0.0</span>
-          <button type="button" class="step-btn" id="evUp">+</button>
-        </div>
-      </div>
-    </div>
-
-    <button type="button" class="btn-measure" id="btnMeasure">⚡ MESURER & VERROUILLER (M)</button>
-    <div class="footer-copy">© copyright 2026 A.AOUANOUK — Tous droits réservés LuxLock M-308.</div>
   </div>
+
+  <div class="spot-cam-bar">
+    <div class="spot-preview" id="boxAnglePreview" title="Basculer SPOT 5° / REFL 40°">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <img id="nativeCamImg" alt="Viseur">
+      <span id="camOffTxt" style="font-size:8px; color:#9ca3af; text-align:center;">SPOT<br>5°</span>
+      <div class="spot-reticle" id="spotReticle"></div>
+    </div>
+    <div class="spot-info">
+      <div class="spot-info-top">
+        <span id="lblSensorState">SPOT 5° • SIMUL</span>
+        <span id="lblMemCount">MEM: 0</span>
+      </div>
+      <div class="spot-btn-row">
+        <button type="button" class="mini-hw-btn" id="btnCam">📷 CAM</button>
+        <button type="button" class="mini-hw-btn mem-btn" id="btnMemAdd">M+ MEM</button>
+        <button type="button" class="mini-hw-btn mem-btn" id="btnMemAve">AVE</button>
+        <button type="button" class="mini-hw-btn" id="btnDrawer">⚙</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="keypad-grid">
+    <div class="btn-col">
+      <button type="button" class="hw-btn" id="btnMode">
+        MODE
+        <span class="sub-k" id="btnModeSub">Tv / Av / M / ISO</span>
+      </button>
+      <button type="button" class="hw-btn" id="btnSelect">
+        PARAMÈTRE
+        <span class="sub-k" id="btnParamSub">VITESSE (Tv)</span>
+      </button>
+    </div>
+
+    <div class="btn-col">
+      <button type="button" class="hw-btn" id="btnPlus">
+        ▲ PLUS (+)
+        <span class="sub-k" id="btnUpSub">TV +</span>
+      </button>
+      <button type="button" class="hw-btn" id="btnMinus">
+        ▼ MOINS (-)
+        <span class="sub-k" id="btnDownSub">TV -</span>
+      </button>
+    </div>
+
+    <button type="button" class="measure-btn" id="btnMeasure">
+      <span style="font-size:16px; margin-bottom:2px;">◉</span>
+      <span id="btnMeasureTxt">MESURER</span>
+      <span style="font-size:8.5px; opacity:0.85; margin-top:2px;" id="btnMeasureSub">HOLD / LOCK</span>
+    </button>
+  </div>
+
+  <div class="cal-drawer" id="calDrawer">
+    <div class="slider-row">
+      <span style="font-weight:800; color:#f59e0b;" id="lblCalSlider">Calibrage Boîtier :</span>
+      <input type="range" id="calRange" min="-3" max="3" step="0.1" value="0">
+      <span id="calDisp" style="font-weight:800; width:42px; text-align:right;">+0.0</span>
+    </div>
+    <div class="slider-row" id="simRow">
+      <span style="font-weight:800; color:#9ca3af;" id="lblSimSlider">Lumière Test (EV) :</span>
+      <input type="range" id="simRange" min="-2" max="17" step="0.3" value="13">
+      <span id="simDisp" style="font-weight:800; width:42px; text-align:right;">13.0</span>
+    </div>
+  </div>
+
+  <div class="footer-copy">© copyright 2026 - A.AOUANOUK • LuxLock M-308</div>
+</div>
+
+<canvas id="sampleCanvas" width="32" height="32"></canvas>
 
 <script>
 (function() {
-  var isos = [50, 100, 200, 400, 800, 1600, 3200, 6400];
-  var shutters = [
-    {label: "30s", sec: 30}, {label: "15s", sec: 15}, {label: "8s", sec: 8}, {label: "4s", sec: 4},
-    {label: "2s", sec: 2}, {label: "1s", sec: 1}, {label: "1/2", sec: 0.5}, {label: "1/4", sec: 0.25},
-    {label: "1/8", sec: 0.125}, {label: "1/15", sec: 1/15}, {label: "1/30", sec: 1/30},
-    {label: "1/60", sec: 1/60}, {label: "1/125", sec: 1/125}, {label: "1/250", sec: 1/250},
-    {label: "1/500", sec: 1/500}, {label: "1/1000", sec: 1/1000}, {label: "1/2000", sec: 1/2000},
-    {label: "1/4000", sec: 1/4000}
+  var isoList = [50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 6400, 12800];
+  var fList = [1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.5, 2.8, 3.2, 3.5, 4.0, 4.5, 5.0, 5.6, 6.3, 7.1, 8.0, 9.0, 10, 11, 13, 14, 16, 18, 20, 22, 25, 29, 32];
+  var shutterList = [
+    {lbl: '30"', sec: 30}, {lbl: '25"', sec: 25}, {lbl: '20"', sec: 20}, {lbl: '15"', sec: 15},
+    {lbl: '13"', sec: 13}, {lbl: '10"', sec: 10}, {lbl: '8"', sec: 8}, {lbl: '6"', sec: 6},
+    {lbl: '5"', sec: 5}, {lbl: '4"', sec: 4}, {lbl: '3.2"', sec: 3.2}, {lbl: '2.5"', sec: 2.5},
+    {lbl: '2"', sec: 2}, {lbl: '1.6"', sec: 1.6}, {lbl: '1.3"', sec: 1.3}, {lbl: '1"', sec: 1},
+    {lbl: '0.8"', sec: 0.8}, {lbl: '0.6"', sec: 0.6}, {lbl: '0.5"', sec: 0.5}, {lbl: '0.4"', sec: 0.4},
+    {lbl: '1/3', sec: 1/3}, {lbl: '1/4', sec: 1/4}, {lbl: '1/5', sec: 1/5}, {lbl: '1/6', sec: 1/6},
+    {lbl: '1/8', sec: 1/8}, {lbl: '1/10', sec: 1/10}, {lbl: '1/13', sec: 1/13}, {lbl: '1/15', sec: 1/15},
+    {lbl: '1/20', sec: 1/20}, {lbl: '1/25', sec: 1/25}, {lbl: '1/30', sec: 1/30}, {lbl: '1/40', sec: 1/40},
+    {lbl: '1/50', sec: 1/50}, {lbl: '1/60', sec: 1/60}, {lbl: '1/80', sec: 1/80}, {lbl: '1/100', sec: 1/100},
+    {lbl: '1/125', sec: 1/125}, {lbl: '1/160', sec: 1/160}, {lbl: '1/200', sec: 1/200}, {lbl: '1/250', sec: 1/250},
+    {lbl: '1/320', sec: 1/320}, {lbl: '1/400', sec: 1/400}, {lbl: '1/500', sec: 1/500}, {lbl: '1/640', sec: 1/640},
+    {lbl: '1/800', sec: 1/800}, {lbl: '1/1000', sec: 1/1000}, {lbl: '1/1250', sec: 1/1250}, {lbl: '1/1600', sec: 1/1600},
+    {lbl: '1/2000', sec: 1/2000}, {lbl: '1/2500', sec: 1/2500}, {lbl: '1/3200', sec: 1/3200}, {lbl: '1/4000', sec: 1/4000},
+    {lbl: '1/8000', sec: 1/8000}
   ];
-  var apertures = ["f/1.0", "f/1.4", "f/2.0", "f/2.8", "f/4.0", "f/5.6", "f/8.0", "f/11", "f/16", "f/22", "f/32"];
+  var ndList = [
+    {lbl: 'OFF', stops: 0},
+    {lbl: 'ND8', stops: 3},
+    {lbl: 'ND64', stops: 6},
+    {lbl: 'ND1000', stops: 10}
+  ];
 
-  var isoIdx = 1; // 100
-  var tvIdx = 12; // 1/125
-  var evComp = 0.0;
-  var currentEv100 = 8.5;
-  var currentLux = 905;
-  var camRunning = false;
-  var meterMode = "SPOT";
+  var savedCal = 0;
+  try { savedCal = parseFloat(localStorage.getItem('luxlock_cal') || '0') || 0; } catch(e) {}
 
-  var btnCam = document.getElementById("btnCam");
-  var reticle = document.getElementById("reticleRing");
-  var camHint = document.getElementById("camHint");
+  var state = {
+    lang: 'fr',
+    angleMode: 'SPOT',
+    priority: 'Tv',
+    activeControl: 'Tv',
+    isoIdx: 3,
+    fIdx: 18,
+    sIdx: 36,
+    ndIdx: 0,
+    compEv: 0.0,
+    calOffset: savedCal,
+    rawEv100: 13.0,
+    isHeld: false,
+    aveActive: false,
+    memories: [],
+    camActive: false,
+    stream: null
+  };
 
-  function recalcExposure() {
-    var iso = isos[isoIdx];
-    var sh = shutters[tvIdx];
-    document.getElementById("isoVal").textContent = iso;
-    document.getElementById("tvVal").textContent = sh.label;
-    document.getElementById("evCompVal").textContent = (evComp > 0 ? "+" : "") + evComp.toFixed(1);
-    document.getElementById("lcdShutter").textContent = sh.label;
-
-    var evIso = currentEv100 + Math.log2(iso / 100) + evComp;
-    // EV = log2(N^2 / t) => N = sqrt(t * 2^EV)
-    var fNum = Math.sqrt(sh.sec * Math.pow(2, evIso));
-    var closest = apertures[0];
-    var bestDiff = 999;
-    for (var i = 0; i < apertures.length; i++) {
-      var val = parseFloat(apertures[i].replace("f/", ""));
-      var diff = Math.abs(val - fNum);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        closest = apertures[i];
-      }
-    }
-    document.getElementById("lcdAperture").textContent = closest;
-    document.getElementById("lcdEvText").textContent = "EV100 : " + currentEv100.toFixed(1);
-    document.getElementById("lcdLuxText").textContent = Math.round(currentLux) + " LUX";
+  var ticksEl = document.getElementById('lcdTicks');
+  for (var i = 0; i <= 18; i++) {
+    var d = document.createElement('div');
+    d.className = 'tick' + (i % 3 === 0 ? ' major' : '');
+    d.id = 'tick_' + i;
+    ticksEl.appendChild(d);
   }
 
-  window.onNativeMeterReading = function(lux, ev100, source, locked) {
-    currentLux = lux;
-    currentEv100 = ev100;
-    recalcExposure();
-    if (locked) {
-      camHint.textContent = "🔒 Mesure verrouillée : EV " + ev100.toFixed(1) + " (" + Math.round(lux) + " Lux)";
-    }
-  };
+  document.getElementById('calRange').value = state.calOffset;
+  document.getElementById('calDisp').textContent = (state.calOffset >= 0 ? '+' : '') + state.calOffset.toFixed(1);
 
-  window.onNativeCameraState = function(active) {
-    camRunning = active;
-    if (active) {
-      document.body.classList.add("cam-live");
-      btnCam.classList.add("active");
-      btnCam.textContent = "⏹ STOP CAM";
-      camHint.textContent = "📷 Viseur " + meterMode + " actif — Mesure en direct";
+  function log2(x) { return Math.log(x) / Math.LN2; }
+
+  function playBeep(freq, dur) {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = freq || 1800;
+      gain.gain.setValueAtTime(0.035, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.025));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (dur || 0.025));
+    } catch(e) {}
+  }
+
+  function formatLongShutter(sec) {
+    if (sec >= 60) {
+      var m = Math.floor(sec / 60);
+      var s = Math.round(sec % 60);
+      return m + 'm' + (s < 10 ? '0' : '') + s + 's';
+    }
+    if (sec >= 1) return (Math.round(sec * 10) / 10) + '"';
+    var best = shutterList[0], minDiff = 999;
+    for (var i = 0; i < shutterList.length; i++) {
+      var diff = Math.abs(log2(shutterList[i].sec) - log2(sec));
+      if (diff < minDiff) { minDiff = diff; best = shutterList[i]; }
+    }
+    return best.lbl;
+  }
+
+  function getActiveRawEv() {
+    if (state.aveActive && state.memories.length > 0) {
+      var sum = 0;
+      for (var i = 0; i < state.memories.length; i++) sum += state.memories[i];
+      return sum / state.memories.length;
+    }
+    return state.rawEv100;
+  }
+
+  function recalculate() {
+    var iso = isoList[state.isoIdx];
+    var ndStops = ndList[state.ndIdx].stops;
+    var baseEv = getActiveRawEv();
+    var effectiveEv100 = baseEv + state.calOffset - state.compEv - ndStops;
+    var evAtIso = effectiveEv100 + log2(iso / 100);
+    var lux = Math.round(2.5 * Math.pow(2, baseEv + state.calOffset));
+
+    document.getElementById('lcdLux').textContent = lux + ' LUX';
+    document.getElementById('valIso').textContent = iso;
+    document.getElementById('lblEvTitle').textContent = state.aveActive ? ('AVE (' + state.memories.length + ')') : 'EV / COMP';
+    document.getElementById('valEv').innerHTML = (baseEv + state.calOffset).toFixed(1) +
+      ' <span style="font-size:10px;">' + (state.compEv >= 0 ? '+' : '') + state.compEv.toFixed(1) + '</span>';
+    document.getElementById('valNd').textContent = ndList[state.ndIdx].lbl;
+
+    var displayF = fList[state.fIdx];
+    var displayShutter = shutterList[state.sIdx].lbl;
+
+    if (state.priority === 'Tv') {
+      var t = shutterList[state.sIdx].sec;
+      var exactN = Math.sqrt(Math.pow(2, evAtIso) * t);
+      var bestIdx = 0, minDiff = 999;
+      for (var i = 0; i < fList.length; i++) {
+        var diff = Math.abs(log2(fList[i]) - log2(exactN));
+        if (diff < minDiff) { minDiff = diff; bestIdx = i; }
+      }
+      state.fIdx = bestIdx;
+      displayF = fList[bestIdx];
+      var deltaStops = (log2(exactN) - log2(displayF)) * 2;
+      document.getElementById('subAperture').textContent = 'F/NO • ' + (deltaStops >= 0 ? '+' : '') + deltaStops.toFixed(1);
+      document.getElementById('subShutter').textContent = state.lang === 'fr' ? 'VITESSE FIXÉE' : 'LOCKED TV';
+      renderApertureScale();
+    } else if (state.priority === 'Av') {
+      var N = fList[state.fIdx];
+      var exactT = (N * N) / Math.pow(2, evAtIso);
+      displayShutter = formatLongShutter(exactT);
+      document.getElementById('subAperture').textContent = state.lang === 'fr' ? 'DIAPH FIXÉ' : 'LOCKED AV';
+      document.getElementById('subShutter').textContent = ndStops > 0 ? ('ND -' + ndStops + ' ST') : 'AUTO TV';
+      renderApertureScale();
+    } else if (state.priority === 'M') {
+      var N_m = fList[state.fIdx];
+      var t_m = shutterList[state.sIdx].sec;
+      var cameraEvAtIso = log2((N_m * N_m) / t_m);
+      var expDiff = evAtIso - cameraEvAtIso;
+      var signStr = (expDiff > 0.05 ? '+' : '') + expDiff.toFixed(1) + ' EV';
+      var statusTxt = Math.abs(expDiff) <= 0.15
+        ? 'EXPO OK (0.0)'
+        : (expDiff > 0 ? ('SUREX ' + signStr) : ('SOUS-EX ' + signStr));
+      document.getElementById('subShutter').textContent = state.lang === 'fr' ? 'MANUEL (Tv)' : 'MANUAL (Tv)';
+      document.getElementById('subAperture').textContent = statusTxt;
+      renderManualScale(expDiff);
     } else {
-      document.body.classList.remove("cam-live");
-      btnCam.classList.remove("active");
-      btnCam.textContent = "📷 CAM";
-      camHint.textContent = "Appuyez sur 📷 CAM pour activer le viseur SPOT 5° / REFL 40°";
-    }
-  };
-
-  window.onNativeCameraError = function(msg) {
-    camHint.textContent = "⚠️ " + msg;
-  };
-
-  btnCam.onclick = function() {
-    if (!camRunning) {
-      if (window.AndroidLuxLock && window.AndroidLuxLock.startCameraMeter) {
-        window.AndroidLuxLock.startCameraMeter(meterMode);
-      } else {
-        window.onNativeCameraState(true);
+      var N2 = fList[state.fIdx];
+      var t2 = shutterList[state.sIdx].sec;
+      var reqEv = log2((N2 * N2) / t2);
+      var reqIso = 100 * Math.pow(2, reqEv - effectiveEv100);
+      var bestIsoIdx = 0, minDiff2 = 999;
+      for (var j = 0; j < isoList.length; j++) {
+        var diff2 = Math.abs(log2(isoList[j]) - log2(reqIso));
+        if (diff2 < minDiff2) { minDiff2 = diff2; bestIsoIdx = j; }
       }
+      state.isoIdx = bestIsoIdx;
+      document.getElementById('valIso').textContent = isoList[bestIsoIdx];
+      document.getElementById('subShutter').textContent = state.lang === 'fr' ? 'VITESSE FIXÉE' : 'LOCKED TV';
+      document.getElementById('subAperture').textContent = state.lang === 'fr' ? 'DIAPH FIXÉ' : 'LOCKED AV';
+      renderApertureScale();
+    }
+
+    document.getElementById('valShutter').textContent = displayShutter;
+    document.getElementById('valAperture').textContent = 'F ' + (displayF >= 10 ? displayF.toFixed(0) : displayF.toFixed(1));
+  }
+
+  function renderApertureScale() {
+    document.getElementById('scaleLabels').innerHTML =
+      '<span>F 1.4</span><span>2.0</span><span>2.8</span><span>4.0</span><span>5.6</span><span>8.0</span><span>11</span><span>16</span><span>22</span><span>32</span>';
+    var pos = Math.max(0, Math.min(18, Math.round(((state.fIdx - 3) / 27) * 18)));
+    for (var k = 0; k <= 18; k++) {
+      var el = document.getElementById('tick_' + k);
+      el.className = 'tick' + (k % 2 === 0 ? ' major' : '') + (k <= pos ? ' lit' : '');
+    }
+  }
+
+  function renderManualScale(expDiff) {
+    document.getElementById('scaleLabels').innerHTML =
+      '<span>-3</span><span>-2</span><span>-1</span><span style="text-decoration:underline;">0</span><span>+1</span><span>+2</span><span>+3 EV</span>';
+    var stepsFromZero = Math.round(expDiff * 3);
+    var targetIdx = Math.max(0, Math.min(18, 9 + stepsFromZero));
+    for (var k = 0; k <= 18; k++) {
+      var el = document.getElementById('tick_' + k);
+      var isLit = (k === 9) || (targetIdx >= 9 && k >= 9 && k <= targetIdx) || (targetIdx < 9 && k <= 9 && k >= targetIdx);
+      el.className = 'tick' + (k === 9 ? ' center-zero' : (k % 3 === 0 ? ' major' : '')) + (isLit ? ' lit' : '');
+    }
+  }
+
+  function updateAngleUI() {
+    var badge = document.getElementById('btnAngleBadge');
+    var ret = document.getElementById('spotReticle');
+    var offTxt = document.getElementById('camOffTxt');
+    var sensorLbl = document.getElementById('lblSensorState');
+    var src = state.camActive ? 'CAM' : 'SIMUL';
+
+    if (state.angleMode === 'SPOT') {
+      badge.textContent = 'SPOT 5°';
+      ret.classList.remove('wide-mode');
+      offTxt.innerHTML = 'SPOT<br>5°';
+      sensorLbl.textContent = 'SPOT 5° • ' + src;
     } else {
-      if (window.AndroidLuxLock && window.AndroidLuxLock.stopCameraMeter) {
-        window.AndroidLuxLock.stopCameraMeter();
-      } else {
-        window.onNativeCameraState(false);
-      }
+      badge.textContent = 'REFL 40°';
+      ret.classList.add('wide-mode');
+      offTxt.innerHTML = 'REFL<br>40°';
+      sensorLbl.textContent = 'REFL 40° • ' + src;
     }
-  };
+    if (window.AndroidLuxLock && window.AndroidLuxLock.setAngleMode) {
+      window.AndroidLuxLock.setAngleMode(state.angleMode);
+    }
+  }
 
-  var modeBtns = document.querySelectorAll(".mode-btn");
-  for (var m = 0; m < modeBtns.length; m++) {
-    modeBtns[m].onclick = function() {
-      for (var j = 0; j < modeBtns.length; j++) modeBtns[j].classList.remove("active");
-      this.classList.add("active");
-      meterMode = this.getAttribute("data-mode");
-      document.getElementById("lcdModeText").textContent = "MODE : " + (meterMode === "SPOT" ? "SPOT 5°" : (meterMode === "REFL" ? "REFL 40°" : "INCIDENT"));
-      reticle.classList.toggle("spot-mode", meterMode === "SPOT");
-      if (window.AndroidLuxLock && window.AndroidLuxLock.setMeterMode) {
-        window.AndroidLuxLock.setMeterMode(meterMode);
-      }
-      if (meterMode === "INCIDENT" && camRunning && window.AndroidLuxLock) {
-        window.AndroidLuxLock.stopCameraMeter();
-      } else if (meterMode !== "INCIDENT" && !camRunning && window.AndroidLuxLock) {
-        window.AndroidLuxLock.startCameraMeter(meterMode);
-      }
+  function toggleAngleMode() {
+    playBeep(2100, 0.03);
+    state.angleMode = (state.angleMode === 'SPOT') ? 'WIDE' : 'SPOT';
+    updateAngleUI();
+  }
+
+  function updateSelectionUI() {
+    var modeNames = { 'Tv': 'T-PRIOR', 'Av': 'A-PRIOR', 'M': 'MANUAL (M)', 'ISO': 'ISO-PRIOR' };
+    document.getElementById('lblModeBadge').textContent = modeNames[state.priority];
+    document.getElementById('blockShutter').classList.toggle('selected-edit', state.activeControl === 'Tv');
+    document.getElementById('blockAperture').classList.toggle('selected-edit', state.activeControl === 'Av');
+    document.getElementById('boxIso').classList.toggle('selected', state.activeControl === 'iso');
+    document.getElementById('boxEv').classList.toggle('selected', state.activeControl === 'ev');
+    document.getElementById('boxNd').classList.toggle('selected', state.activeControl === 'nd');
+
+    var lockTxt = state.lang === 'fr' ? '▼ FIXE' : '▼ LOCK';
+    var manTxt = state.lang === 'fr' ? '▼ MANUEL' : '▼ MAN';
+    document.getElementById('tagTv').textContent = state.priority === 'M' ? manTxt : ((state.priority === 'Tv' || state.priority === 'ISO') ? lockTxt : 'AUTO');
+    document.getElementById('tagAv').textContent = state.priority === 'M' ? manTxt : ((state.priority === 'Av' || state.priority === 'ISO') ? lockTxt : 'AUTO');
+
+    var labels = {
+      Tv: state.lang === 'fr' ? 'VITESSE (Tv)' : 'SHUTTER (Tv)',
+      Av: state.lang === 'fr' ? 'DIAPH (Av)' : 'APERTURE (Av)',
+      iso: 'ISO',
+      ev: 'COMP +/- EV',
+      nd: 'FILTRE ND'
     };
+    document.getElementById('btnModeSub').textContent = 'MODE : ' + state.priority;
+    document.getElementById('btnParamSub').textContent = labels[state.activeControl];
+    document.getElementById('btnUpSub').textContent = state.activeControl.toUpperCase() + ' +';
+    document.getElementById('btnDownSub').textContent = state.activeControl.toUpperCase() + ' -';
   }
 
-  document.getElementById("isoDown").onclick = function() { if (isoIdx > 0) isoIdx--; recalcExposure(); };
-  document.getElementById("isoUp").onclick = function() { if (isoIdx < isos.length - 1) isoIdx++; recalcExposure(); };
-  document.getElementById("tvDown").onclick = function() { if (tvIdx > 0) tvIdx--; recalcExposure(); };
-  document.getElementById("tvUp").onclick = function() { if (tvIdx < shutters.length - 1) tvIdx++; recalcExposure(); };
-  document.getElementById("evDown").onclick = function() { evComp = Math.max(-3.0, evComp - 0.5); recalcExposure(); };
-  document.getElementById("evUp").onclick = function() { evComp = Math.min(3.0, evComp + 0.5); recalcExposure(); };
+  function setPriority(p) {
+    playBeep(2000, 0.03);
+    state.priority = p;
+    state.activeControl = (p === 'Av') ? 'Av' : 'Tv';
+    updateSelectionUI();
+    recalculate();
+  }
 
-  document.getElementById("btnMeasure").onclick = function() {
-    if (window.AndroidLuxLock && window.AndroidLuxLock.triggerSingleMeasure) {
-      window.AndroidLuxLock.triggerSingleMeasure();
+  function selectParam(param) {
+    playBeep(1750, 0.02);
+    if (state.priority !== 'M' && state.priority !== 'ISO') {
+      if (param === 'Tv' && state.priority === 'Av') state.priority = 'Tv';
+      if (param === 'Av' && state.priority === 'Tv') state.priority = 'Av';
+    }
+    state.activeControl = param;
+    updateSelectionUI();
+    recalculate();
+  }
+
+  function stepActive(dir) {
+    playBeep(dir > 0 ? 2250 : 1550, 0.022);
+    if (state.activeControl === 'Tv') {
+      if (state.priority === 'Av') state.priority = 'Tv';
+      state.sIdx = Math.max(0, Math.min(shutterList.length - 1, state.sIdx + dir));
+    } else if (state.activeControl === 'Av') {
+      if (state.priority === 'Tv') state.priority = 'Av';
+      state.fIdx = Math.max(0, Math.min(fList.length - 1, state.fIdx + dir));
+    } else if (state.activeControl === 'iso') {
+      if (state.priority === 'ISO') state.priority = 'M';
+      state.isoIdx = Math.max(0, Math.min(isoList.length - 1, state.isoIdx + dir));
+    } else if (state.activeControl === 'ev') {
+      state.compEv = Math.max(-3, Math.min(3, Math.round((state.compEv + dir * 0.3) * 10) / 10));
+    } else if (state.activeControl === 'nd') {
+      state.ndIdx = (state.ndIdx + dir + ndList.length) % ndList.length;
+    }
+    updateSelectionUI();
+    recalculate();
+  }
+
+  function attachJogSwipe(elementId, paramName) {
+    var el = document.getElementById(elementId);
+    var startY = null;
+    var stepPixels = 16;
+
+    el.addEventListener('pointerdown', function(e) {
+      selectParam(paramName);
+      startY = e.clientY;
+      try { el.setPointerCapture(e.pointerId); } catch(err) {}
+    });
+
+    el.addEventListener('pointermove', function(e) {
+      if (startY === null) return;
+      var deltaY = startY - e.clientY;
+      if (Math.abs(deltaY) >= stepPixels) {
+        var steps = Math.trunc(deltaY / stepPixels);
+        stepActive(steps > 0 ? 1 : -1);
+        startY -= steps * stepPixels;
+      }
+    });
+
+    function endDrag(e) {
+      startY = null;
+      try { el.releasePointerCapture(e.pointerId); } catch(err) {}
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+
+    el.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      selectParam(paramName);
+      stepActive(e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+  }
+
+  attachJogSwipe('blockShutter', 'Tv');
+  attachJogSwipe('blockAperture', 'Av');
+  attachJogSwipe('boxIso', 'iso');
+  attachJogSwipe('boxEv', 'ev');
+  attachJogSwipe('boxNd', 'nd');
+
+  document.getElementById('btnAngleBadge').addEventListener('click', toggleAngleMode);
+  document.getElementById('boxAnglePreview').addEventListener('click', toggleAngleMode);
+
+  document.getElementById('btnMemAdd').addEventListener('click', function() {
+    playBeep(2400, 0.04);
+    if (state.memories.length >= 9) state.memories.shift();
+    state.memories.push(state.rawEv100);
+    state.aveActive = false;
+    document.getElementById('btnMemAve').classList.remove('active');
+    document.getElementById('lblMemCount').textContent = 'MEM: ' + state.memories.length + ' (M' + state.memories.length + ')';
+    recalculate();
+  });
+
+  document.getElementById('btnMemAve').addEventListener('click', function() {
+    if (state.memories.length === 0) {
+      playBeep(900, 0.06);
+      return;
+    }
+    playBeep(2600, 0.05);
+    if (!state.aveActive) {
+      state.aveActive = true;
+      this.classList.add('active');
+      document.getElementById('lblMemCount').textContent = 'AVE (' + state.memories.length + ' PTS)';
     } else {
-      window.onNativeMeterReading(currentLux, currentEv100, meterMode, true);
+      state.aveActive = false;
+      state.memories = [];
+      this.classList.remove('active');
+      document.getElementById('lblMemCount').textContent = 'MEM: 0';
+    }
+    recalculate();
+  });
+
+  document.getElementById('btnMode').addEventListener('click', function() {
+    var order = ['Tv', 'Av', 'M', 'ISO'];
+    var next = order[(order.indexOf(state.priority) + 1) % order.length];
+    setPriority(next);
+  });
+
+  document.getElementById('btnSelect').addEventListener('click', function() {
+    var order = ['Tv', 'Av', 'iso', 'ev', 'nd'];
+    var next = order[(order.indexOf(state.activeControl) + 1) % order.length];
+    selectParam(next);
+  });
+
+  document.getElementById('btnPlus').addEventListener('click', function() { stepActive(1); });
+  document.getElementById('btnMinus').addEventListener('click', function() { stepActive(-1); });
+
+  document.getElementById('btnMeasure').addEventListener('click', function() {
+    playBeep(2500, 0.05);
+    state.isHeld = !state.isHeld;
+    var btn = document.getElementById('btnMeasure');
+    var badge = document.getElementById('lcdLockBadge');
+    btn.classList.toggle('locked', state.isHeld);
+    if (state.isHeld) {
+      badge.textContent = 'HOLD 🔒';
+      badge.classList.add('inverted');
+      document.getElementById('btnMeasureTxt').textContent = state.lang === 'fr' ? 'VERROUILLÉ' : 'LOCKED';
+    } else {
+      badge.textContent = 'LIVE';
+      badge.classList.remove('inverted');
+      document.getElementById('btnMeasureTxt').textContent = state.lang === 'fr' ? 'MESURER' : 'MEASURE';
+    }
+  });
+
+  document.getElementById('calRange').addEventListener('input', function() {
+    state.calOffset = parseFloat(this.value) || 0;
+    try { localStorage.setItem('luxlock_cal', state.calOffset); } catch(e) {}
+    document.getElementById('calDisp').textContent = (state.calOffset >= 0 ? '+' : '') + state.calOffset.toFixed(1);
+    recalculate();
+  });
+
+  document.getElementById('simRange').addEventListener('input', function() {
+    if (state.isHeld) return;
+    state.rawEv100 = parseFloat(this.value) || 13;
+    document.getElementById('simDisp').textContent = state.rawEv100.toFixed(1);
+    recalculate();
+  });
+
+  document.getElementById('btnDrawer').addEventListener('click', function() {
+    var d = document.getElementById('calDrawer');
+    d.style.display = (d.style.display === 'none') ? 'block' : 'none';
+  });
+
+  document.getElementById('btnRed').addEventListener('click', function() {
+    document.body.classList.toggle('night-vision');
+    this.classList.toggle('active');
+  });
+
+  // Callback appelé par Kotlin CameraX en temps réel
+  window.onNativeCameraFrame = function(ev100, base64Jpeg) {
+    if (!state.camActive) {
+      state.camActive = true;
+      var btnCam = document.getElementById('btnCam');
+      btnCam.classList.add('active');
+      btnCam.textContent = '📷 LIVE';
+      document.getElementById('camOffTxt').style.display = 'none';
+      document.getElementById('nativeCamImg').style.display = 'block';
+      updateAngleUI();
+    }
+    if (base64Jpeg) {
+      document.getElementById('nativeCamImg').src = 'data:image/jpeg;base64,' + base64Jpeg;
+    }
+    if (!state.isHeld && typeof ev100 === 'number') {
+      state.rawEv100 = Math.round(ev100 * 10) / 10;
+      recalculate();
     }
   };
 
-  recalcExposure();
+  window.onNativeCameraStopped = function() {
+    state.camActive = false;
+    var btnCam = document.getElementById('btnCam');
+    btnCam.classList.remove('active');
+    btnCam.textContent = '📷 CAM';
+    document.getElementById('nativeCamImg').style.display = 'none';
+    document.getElementById('camVideo').style.display = 'none';
+    document.getElementById('camOffTxt').style.display = 'block';
+    updateAngleUI();
+  };
+
+  document.getElementById('btnCam').addEventListener('click', async function() {
+    var video = document.getElementById('camVideo');
+    var nativeImg = document.getElementById('nativeCamImg');
+    var offTxt = document.getElementById('camOffTxt');
+    var btnCam = this;
+
+    // 1. Pont natif Android CameraX (prioritaire sur smartphone)
+    if (window.AndroidLuxLock && window.AndroidLuxLock.startCamera) {
+      playBeep(2300, 0.04);
+      if (!state.camActive) {
+        window.AndroidLuxLock.setAngleMode(state.angleMode);
+        window.AndroidLuxLock.startCamera();
+      } else {
+        window.AndroidLuxLock.stopCamera();
+        window.onNativeCameraStopped();
+      }
+      return;
+    }
+
+    // 2. Repli navigateur PC
+    if (!state.camActive) {
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = state.stream;
+        video.style.display = 'block';
+        nativeImg.style.display = 'none';
+        offTxt.style.display = 'none';
+        state.camActive = true;
+        btnCam.classList.add('active');
+        btnCam.textContent = '📷 LIVE';
+        updateAngleUI();
+        sampleLoop();
+      } catch (err) {
+        alert(state.lang === 'fr'
+          ? 'Caméra non accessible sur PC. Utilisez le curseur Lumière Test (EV) en bas.'
+          : 'Camera unavailable on PC. Use the Test Light (EV) slider below.');
+      }
+    } else {
+      if (state.stream) state.stream.getTracks().forEach(function(t) { t.stop(); });
+      video.style.display = 'none';
+      offTxt.style.display = 'block';
+      state.camActive = false;
+      btnCam.classList.remove('active');
+      btnCam.textContent = '📷 CAM';
+      updateAngleUI();
+    }
+  });
+
+  function sampleLoop() {
+    if (!state.camActive || !state.stream) return;
+    if (!state.isHeld) {
+      var video = document.getElementById('camVideo');
+      var canvas = document.getElementById('sampleCanvas');
+      var ctx = canvas.getContext('2d');
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        ctx.drawImage(video, 0, 0, 32, 32);
+        var frame = (state.angleMode === 'SPOT')
+          ? ctx.getImageData(13, 13, 6, 6).data
+          : ctx.getImageData(0, 0, 32, 32).data;
+        var sum = 0, pxCount = frame.length / 4;
+        for (var i = 0; i < frame.length; i += 4) {
+          sum += 0.299 * frame[i] + 0.587 * frame[i+1] + 0.114 * frame[i+2];
+        }
+        var avgLuma = Math.max(1, sum / pxCount);
+        state.rawEv100 = Math.round((3.0 + (log2(avgLuma) / 8) * 12.5) * 10) / 10;
+        recalculate();
+      }
+    }
+    requestAnimationFrame(sampleLoop);
+  }
+
+  function setLang(l) {
+    state.lang = l;
+    document.getElementById('btnFr').classList.toggle('active', l === 'fr');
+    document.getElementById('btnEn').classList.toggle('active', l === 'en');
+    if (l === 'fr') {
+      document.getElementById('lblNdTitle').textContent = 'FILTRE ND';
+      document.getElementById('lblShutterTitle').textContent = 'VITESSE (T)';
+      document.getElementById('lblApertureTitle').textContent = 'DIAPH (F)';
+      document.getElementById('btnMeasureTxt').textContent = state.isHeld ? 'VERROUILLÉ' : 'MESURER';
+      document.getElementById('lblCalSlider').textContent = 'Calibrage Boîtier :';
+      document.getElementById('lblSimSlider').textContent = 'Lumière Test (EV) :';
+    } else {
+      document.getElementById('lblNdTitle').textContent = 'ND FILTER';
+      document.getElementById('lblShutterTitle').textContent = 'SHUTTER (T)';
+      document.getElementById('lblApertureTitle').textContent = 'F-STOP (F)';
+      document.getElementById('btnMeasureTxt').textContent = state.isHeld ? 'LOCKED' : 'MEASURE';
+      document.getElementById('lblCalSlider').textContent = 'Camera Calibration:';
+      document.getElementById('lblSimSlider').textContent = 'Test Light (EV):';
+    }
+    updateSelectionUI();
+    recalculate();
+  }
+
+  document.getElementById('btnFr').addEventListener('click', function() { setLang('fr'); });
+  document.getElementById('btnEn').addEventListener('click', function() { setLang('en'); });
+
+  updateAngleUI();
+  updateSelectionUI();
+  recalculate();
 })();
 </script>
 </body>
