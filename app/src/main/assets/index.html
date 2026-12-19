@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LuxLock M-308 — A.AOUANOUK</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; user-select: none; }
+  body {
+    background: #090D16;
+    color: #F8FAFC;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    transition: background 0.2s;
+  }
+  body.cam-live {
+    background: rgba(9, 13, 22, 0.25);
+  }
+  .top-header {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid #F59E0B;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-left { display: flex; align-items: center; gap: 8px; }
+  .meter-logo {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #1E293B; border: 2px solid #F59E0B;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #22D3EE;
+  }
+  .brand-left h1 { font-size: 17px; font-weight: 800; color: #FFFFFF; }
+  .brand-left span { font-size: 11px; color: #F59E0B; font-weight: 700; display: block; }
+
+  .btn-cam {
+    background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+    color: #090D16;
+    border: 2px solid #FEF3C7;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    min-height: 42px;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+  }
+  .btn-cam.active {
+    background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
+  }
+
+  /* Viewfinder Reticle when CAM is active */
+  .reticle-zone {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 170px;
+  }
+  .reticle-ring {
+    width: 132px;
+    height: 132px;
+    border: 2px dashed rgba(34, 211, 238, 0.75);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .reticle-ring.spot-mode {
+    width: 58px;
+    height: 58px;
+    border: 2.5px solid #F59E0B;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.6);
+  }
+  .reticle-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #EF4444;
+  }
+  .cam-hint {
+    margin-top: 8px;
+    background: rgba(9, 13, 22, 0.82);
+    border: 1px solid #334155;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #22D3EE;
+    font-weight: 700;
+  }
+
+  /* Sekonic-style LCD Meter Panel */
+  .lcd-panel {
+    background: rgba(15, 23, 42, 0.94);
+    border: 2px solid #475569;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+  }
+  .mode-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .mode-btn {
+    background: #1E293B;
+    color: #CBD5E1;
+    border: 1.5px solid #475569;
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .mode-btn.active {
+    background: #0C4A6E;
+    color: #FFFFFF;
+    border-color: #22D3EE;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
+  }
+
+  .lcd-screen {
+    background: #14261C;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 10px;
+    color: #A7F3D0;
+    font-family: 'Courier New', monospace;
+  }
+  .lcd-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: #34D399;
+    border-bottom: 1px solid rgba(52, 211, 153, 0.25);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .lcd-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+  .lcd-box {
+    background: rgba(0,0,0,0.28);
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .lcd-box small { display: block; font-size: 11px; color: #6EE7B7; }
+  .lcd-box strong { font-size: 24px; font-weight: 900; color: #ECFDF5; }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .ctrl-card {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+  .ctrl-card label { display: block; font-size: 11px; color: #94A3B8; font-weight: 700; margin-bottom: 4px; }
+  .step-row { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+  .step-btn {
+    background: #0C4A6E; color: #22D3EE; border: 1px solid #38BDF8;
+    border-radius: 6px; width: 28px; height: 30px; font-weight: 900; cursor: pointer;
+  }
+  .step-val { font-size: 13px; font-weight: 800; color: #FFFFFF; }
+
+  .btn-measure {
+    background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+    color: #FFFFFF;
+    border: 1.5px solid #22D3EE;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .footer-copy {
+    text-align: center;
+    font-size: 11px;
+    color: #94A3B8;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-header">
+    <div class="brand-left">
+      <div class="meter-logo">M308</div>
+      <div>
+        <h1>LuxLock M-308</h1>
+        <span id="sensorBadge">Capteur : Incident / Caméra</span>
+      </div>
+    </div>
+    <button type="button" class="btn-cam" id="btnCam">📷 CAM</button>
+  </div>
+
+  <div class="reticle-zone">
+    <div class="reticle-ring spot-mode" id="reticleRing">
+      <div class="reticle-dot"></div>
+    </div>
+    <div class="cam-hint" id="camHint">Appuyez sur 📷 CAM pour activer le viseur SPOT 5° / REFL 40°</div>
+  </div>
+
+  <div class="lcd-panel">
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" data-mode="SPOT">🎯 SPOT 5°</button>
+      <button type="button" class="mode-btn" data-mode="REFL">📐 REFL 40°</button>
+      <button type="button" class="mode-btn" data-mode="INCIDENT">半球 INCIDENT</button>
+    </div>
+
+    <div class="lcd-screen">
+      <div class="lcd-top">
+        <span id="lcdModeText">MODE : SPOT 5°</span>
+        <span id="lcdEvText">EV100 : 8.5</span>
+        <span id="lcdLuxText">905 LUX</span>
+      </div>
+      <div class="lcd-main">
+        <div class="lcd-box">
+          <small>VITESSE (Tv)</small>
+          <strong id="lcdShutter">1/125</strong>
+        </div>
+        <div class="lcd-box">
+          <small>DIAPH (Av)</small>
+          <strong id="lcdAperture">f/4.0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="ctrl-card">
+        <label>ISO</label>
+        <div class="step-row">
+          <button type="button" class="step-btn" id="isoDown">-</button>
+          <span class="step-val" id="isoVal">100</span>
+          <button type="button" class="step-btn" id="isoUp">+</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <label>Priorité Tv</label>
+        <div class="step-row">
+          <button type="button" class="step-btn" id="tvDown">-</button>
+          <span class="step-val" id="tvVal">1/125</span>
+          <button type="button" class="step-btn" id="tvUp">+</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <label>Comp. EV</label>
+        <div class="step-row">
+          <button type="button" class="step-btn" id="evDown">-</button>
+          <span class="step-val" id="evCompVal">0.0</span>
+          <button type="button" class="step-btn" id="evUp">+</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-measure" id="btnMeasure">⚡ MESURER & VERROUILLER (M)</button>
+    <div class="footer-copy">© copyright 2026 A.AOUANOUK — Tous droits réservés LuxLock M-308.</div>
+  </div>
+
+<script>
+(function() {
+  var isos = [50, 100, 200, 400, 800, 1600, 3200, 6400];
+  var shutters = [
+    {label: "30s", sec: 30}, {label: "15s", sec: 15}, {label: "8s", sec: 8}, {label: "4s", sec: 4},
+    {label: "2s", sec: 2}, {label: "1s", sec: 1}, {label: "1/2", sec: 0.5}, {label: "1/4", sec: 0.25},
+    {label: "1/8", sec: 0.125}, {label: "1/15", sec: 1/15}, {label: "1/30", sec: 1/30},
+    {label: "1/60", sec: 1/60}, {label: "1/125", sec: 1/125}, {label: "1/250", sec: 1/250},
+    {label: "1/500", sec: 1/500}, {label: "1/1000", sec: 1/1000}, {label: "1/2000", sec: 1/2000},
+    {label: "1/4000", sec: 1/4000}
+  ];
+  var apertures = ["f/1.0", "f/1.4", "f/2.0", "f/2.8", "f/4.0", "f/5.6", "f/8.0", "f/11", "f/16", "f/22", "f/32"];
+
+  var isoIdx = 1; // 100
+  var tvIdx = 12; // 1/125
+  var evComp = 0.0;
+  var currentEv100 = 8.5;
+  var currentLux = 905;
+  var camRunning = false;
+  var meterMode = "SPOT";
+
+  var btnCam = document.getElementById("btnCam");
+  var reticle = document.getElementById("reticleRing");
+  var camHint = document.getElementById("camHint");
+
+  function recalcExposure() {
+    var iso = isos[isoIdx];
+    var sh = shutters[tvIdx];
+    document.getElementById("isoVal").textContent = iso;
+    document.getElementById("tvVal").textContent = sh.label;
+    document.getElementById("evCompVal").textContent = (evComp > 0 ? "+" : "") + evComp.toFixed(1);
+    document.getElementById("lcdShutter").textContent = sh.label;
+
+    var evIso = currentEv100 + Math.log2(iso / 100) + evComp;
+    // EV = log2(N^2 / t) => N = sqrt(t * 2^EV)
+    var fNum = Math.sqrt(sh.sec * Math.pow(2, evIso));
+    var closest = apertures[0];
+    var bestDiff = 999;
+    for (var i = 0; i < apertures.length; i++) {
+      var val = parseFloat(apertures[i].replace("f/", ""));
+      var diff = Math.abs(val - fNum);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        closest = apertures[i];
+      }
+    }
+    document.getElementById("lcdAperture").textContent = closest;
+    document.getElementById("lcdEvText").textContent = "EV100 : " + currentEv100.toFixed(1);
+    document.getElementById("lcdLuxText").textContent = Math.round(currentLux) + " LUX";
+  }
+
+  window.onNativeMeterReading = function(lux, ev100, source, locked) {
+    currentLux = lux;
+    currentEv100 = ev100;
+    recalcExposure();
+    if (locked) {
+      camHint.textContent = "🔒 Mesure verrouillée : EV " + ev100.toFixed(1) + " (" + Math.round(lux) + " Lux)";
+    }
+  };
+
+  window.onNativeCameraState = function(active) {
+    camRunning = active;
+    if (active) {
+      document.body.classList.add("cam-live");
+      btnCam.classList.add("active");
+      btnCam.textContent = "⏹ STOP CAM";
+      camHint.textContent = "📷 Viseur " + meterMode + " actif — Mesure en direct";
+    } else {
+      document.body.classList.remove("cam-live");
+      btnCam.classList.remove("active");
+      btnCam.textContent = "📷 CAM";
+      camHint.textContent = "Appuyez sur 📷 CAM pour activer le viseur SPOT 5° / REFL 40°";
+    }
+  };
+
+  window.onNativeCameraError = function(msg) {
+    camHint.textContent = "⚠️ " + msg;
+  };
+
+  btnCam.onclick = function() {
+    if (!camRunning) {
+      if (window.AndroidLuxLock && window.AndroidLuxLock.startCameraMeter) {
+        window.AndroidLuxLock.startCameraMeter(meterMode);
+      } else {
+        window.onNativeCameraState(true);
+      }
+    } else {
+      if (window.AndroidLuxLock && window.AndroidLuxLock.stopCameraMeter) {
+        window.AndroidLuxLock.stopCameraMeter();
+      } else {
+        window.onNativeCameraState(false);
+      }
+    }
+  };
+
+  var modeBtns = document.querySelectorAll(".mode-btn");
+  for (var m = 0; m < modeBtns.length; m++) {
+    modeBtns[m].onclick = function() {
+      for (var j = 0; j < modeBtns.length; j++) modeBtns[j].classList.remove("active");
+      this.classList.add("active");
+      meterMode = this.getAttribute("data-mode");
+      document.getElementById("lcdModeText").textContent = "MODE : " + (meterMode === "SPOT" ? "SPOT 5°" : (meterMode === "REFL" ? "REFL 40°" : "INCIDENT"));
+      reticle.classList.toggle("spot-mode", meterMode === "SPOT");
+      if (window.AndroidLuxLock && window.AndroidLuxLock.setMeterMode) {
+        window.AndroidLuxLock.setMeterMode(meterMode);
+      }
+      if (meterMode === "INCIDENT" && camRunning && window.AndroidLuxLock) {
+        window.AndroidLuxLock.stopCameraMeter();
+      } else if (meterMode !== "INCIDENT" && !camRunning && window.AndroidLuxLock) {
+        window.AndroidLuxLock.startCameraMeter(meterMode);
+      }
+    };
+  }
+
+  document.getElementById("isoDown").onclick = function() { if (isoIdx > 0) isoIdx--; recalcExposure(); };
+  document.getElementById("isoUp").onclick = function() { if (isoIdx < isos.length - 1) isoIdx++; recalcExposure(); };
+  document.getElementById("tvDown").onclick = function() { if (tvIdx > 0) tvIdx--; recalcExposure(); };
+  document.getElementById("tvUp").onclick = function() { if (tvIdx < shutters.length - 1) tvIdx++; recalcExposure(); };
+  document.getElementById("evDown").onclick = function() { evComp = Math.max(-3.0, evComp - 0.5); recalcExposure(); };
+  document.getElementById("evUp").onclick = function() { evComp = Math.min(3.0, evComp + 0.5); recalcExposure(); };
+
+  document.getElementById("btnMeasure").onclick = function() {
+    if (window.AndroidLuxLock && window.AndroidLuxLock.triggerSingleMeasure) {
+      window.AndroidLuxLock.triggerSingleMeasure();
+    } else {
+      window.onNativeMeterReading(currentLux, currentEv100, meterMode, true);
+    }
+  };
+
+  recalcExposure();
+})();
+</script>
+</body>
+</html>
